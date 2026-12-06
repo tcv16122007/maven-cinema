@@ -13,37 +13,20 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+    public PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-            .csrf(csrf -> csrf.disable())
+        http.csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // Cho phép Guest xem phim, đăng ký, đăng nhập
                 .requestMatchers("/", "/movies/**", "/css/**", "/js/**", "/images/**", "/auth/**").permitAll()
-                // Khách hàng đặt vé phải đăng nhập
                 .requestMatchers("/booking/**", "/bookings/**").authenticated()
-                // Chỉ ADMIN mới vào được khu vực quản lý
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                // STAFF và ADMIN mới vào được Quầy vé
                 .requestMatchers("/staff/**").hasAnyRole("STAFF", "ADMIN")
                 .anyRequest().authenticated()
             )
-            .formLogin(form -> form
-                .loginPage("/auth/login")
-                .loginProcessingUrl("/auth/login")
-                .defaultSuccessUrl("/", true)
-                .failureUrl("/auth/login?error=true")
-                .permitAll()
-            )
-            .logout(logout -> logout
-                .logoutUrl("/auth/logout")
-                .logoutSuccessUrl("/")
-                .permitAll()
-            );
+            .formLogin(form -> form.loginPage("/auth/login").loginProcessingUrl("/auth/login").defaultSuccessUrl("/", true).failureUrl("/auth/login?error=true").permitAll())
+            .logout(logout -> logout.logoutUrl("/auth/logout").logoutSuccessUrl("/").permitAll());
         return http.build();
     }
 }

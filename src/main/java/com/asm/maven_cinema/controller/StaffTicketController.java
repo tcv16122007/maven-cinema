@@ -29,30 +29,28 @@ public class StaffTicketController {
         return "staff/tickets";
     }
 
-    // Check-in vé
     @PostMapping("/tickets/checkin/{id}")
     public String checkin(@PathVariable Long id, RedirectAttributes ra) {
         Ticket t = ticketRepository.findById(id).orElse(null);
         if (t != null && t.getStatus() == TicketStatus.PAID) {
             t.setStatus(TicketStatus.CHECKED_IN);
             ticketRepository.save(t);
-            ra.addFlashAttribute("success", "Check-in thành công vé #" + id);
+            ra.addFlashAttribute("success", "Check-in thành công vé #RAVEN-" + id + "!");
         } else {
-            ra.addFlashAttribute("error", "Vé không hợp lệ hoặc đã được check-in trước đó!");
+            ra.addFlashAttribute("error", "Vé không hợp lệ hoặc đã check-in trước đó!");
         }
         return "redirect:/staff/tickets";
     }
 
-    // Nhân viên hủy vé (khi khách báo bận, trả vé)
-    @PostMapping("/tickets/cancel/{id}")
-    public String cancelTicket(@PathVariable Long id, RedirectAttributes ra) {
+    @PostMapping("/tickets/refund/{id}")
+    public String refundTicket(@PathVariable Long id, RedirectAttributes ra) {
         Ticket t = ticketRepository.findById(id).orElse(null);
-        if (t != null && t.getStatus() == TicketStatus.PAID) {
-            t.setStatus(TicketStatus.CANCELLED);
+        if (t != null && t.getStatus() == TicketStatus.CANCELLED) {
+            t.setStatus(TicketStatus.REFUNDED);
             ticketRepository.save(t);
-            ra.addFlashAttribute("success", "Đã hủy vé #" + id + " thành công. Ghế đã được giải phóng!");
+            ra.addFlashAttribute("success", "Đã hoàn tiền thành công cho vé #RAVEN-" + id);
         } else {
-            ra.addFlashAttribute("error", "Không thể hủy vé này!");
+            ra.addFlashAttribute("error", "Vé này không ở trạng thái chờ hoàn tiền!");
         }
         return "redirect:/staff/tickets";
     }

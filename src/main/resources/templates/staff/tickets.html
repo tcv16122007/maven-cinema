@@ -7,84 +7,80 @@
 
 <body>
     <div class="d-flex">
-        <!-- Dùng staffSidebar thay vì sidebar của Admin -->
         <div th:replace="~{fragments/staff-sidebar :: staffSidebar('tickets')}"></div>
-
         <main class="admin-content flex-grow-1">
             <h2 class="fw-bold mb-4 text-white">🎟️ Quầy bán vé & Hỗ trợ</h2>
-
-            <!-- Thông báo -->
             <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
             <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-
-            <!-- Tìm kiếm vé -->
             <form th:action="@{/staff/tickets}" method="get" class="d-flex mb-4" style="max-width: 500px;">
                 <input class="form-control me-2" type="search" name="keyword" th:value="${keyword}"
                     placeholder="Nhập Mã vé, Tên khách hoặc Username...">
                 <button class="btn btn-cinema px-4" type="submit">Tra cứu</button>
             </form>
-
             <div class="cinema-card p-3">
-                <div th:if="${#lists.isEmpty(tickets)}" class="text-center py-4 text-secondary-cinema">
-                    Không tìm thấy vé nào phù hợp.
+                <div th:if="${#lists.isEmpty(tickets)}" class="text-center py-4 text-secondary-cinema">Không tìm thấy vé
+                    nào phù hợp.</div>
+                <div class="table-responsive" th:if="${not #lists.isEmpty(tickets)}">
+                    <table class="table table-cinema">
+                        <thead>
+                            <tr>
+                                <th>Mã vé</th>
+                                <th>Khách hàng</th>
+                                <th>Phim / Suất chiếu</th>
+                                <th>Ghế / Phòng</th>
+                                <th>Trạng thái</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="t : ${tickets}">
+                                <td><strong class="text-warning">RAVEN-<span th:text="${t.id}"></span></strong></td>
+                                <td>
+                                    <span class="text-white fw-semibold" th:text="${t.user.fullName}"></span><br>
+                                    <small class="text-secondary-cinema" th:text="${t.user.phone}"></small>
+                                </td>
+                                <td>
+                                    <span class="text-white" th:text="${t.showtime.movie.title}"></span><br>
+                                    <small class="text-secondary-cinema"
+                                        th:text="${#temporals.format(t.showtime.startTime, 'HH:mm - dd/MM')}"></small>
+                                </td>
+                                <td>
+                                    <span style="color:#E50914; font-weight:bold; font-size:16px;"
+                                        th:text="'Ghế ' + ${t.seatNumber}"></span><br>
+                                    <small class="text-secondary-cinema" th:text="${t.showtime.room.name}"></small>
+                                </td>
+                                <td>
+                                    <span th:if="${t.status.name() == 'PAID'}" class="badge-cinema badge-success">Đã
+                                        TT</span>
+                                    <span th:if="${t.status.name() == 'CHECKED_IN'}"
+                                        class="badge-cinema badge-warning">Đã vào rạp</span>
+                                    <span th:if="${t.status.name() == 'CANCELLED'}"
+                                        class="badge-cinema badge-secondary">Chờ hoàn tiền</span>
+                                    <span th:if="${t.status.name() == 'REFUNDED'}" class="badge-cinema badge-danger">Đã
+                                        hoàn tiền</span>
+                                </td>
+                                <td>
+                                    <!-- Nút Check-in: Chỉ hiện khi vé PAID -->
+                                    <form th:if="${t.status.name() == 'PAID'}"
+                                        th:action="@{/staff/tickets/checkin/{id}(id=${t.id})}" method="post"
+                                        class="d-inline">
+                                        <button class="btn btn-sm btn-cinema"
+                                            onclick="return confirm('Xác nhận khách vào rạp?');"><i
+                                                class="bi bi-check2-circle"></i> Check-in</button>
+                                    </form>
+                                    <!-- Nút Hoàn tiền: Chỉ hiện khi vé CANCELLED -->
+                                    <form th:if="${t.status.name() == 'CANCELLED'}"
+                                        th:action="@{/staff/tickets/refund/{id}(id=${t.id})}" method="post"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Xác nhận đã trả tiền lại cho khách?');">
+                                        <button class="btn btn-sm btn-warning text-dark fw-bold"><i
+                                                class="bi bi-cash-coin"></i> Hoàn tiền</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-
-                <table th:if="${not #lists.isEmpty(tickets)}" class="table table-cinema">
-                    <thead>
-                        <tr>
-                            <th>Mã vé</th>
-                            <th>Khách hàng</th>
-                            <th>Phim / Suất chiếu</th>
-                            <th>Ghế</th>
-                            <th>Trạng thái</th>
-                            <th>Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="t : ${tickets}">
-                            <td><strong>#<span th:text="${t.id}"></span></strong></td>
-                            <td>
-                                <span class="text-white fw-semibold" th:text="${t.user.fullName}"></span><br>
-                                <small class="text-secondary-cinema" th:text="${t.user.phone}"></small>
-                            </td>
-                            <td>
-                                <span class="text-white" th:text="${t.showtime.movie.title}"></span><br>
-                                <small class="text-secondary-cinema"
-                                    th:text="${#temporals.format(t.showtime.startTime, 'HH:mm - dd/MM')} + ' | ' + ${t.showtime.room.name}"></small>
-                            </td>
-                            <td style="font-size: 18px; color: #E50914; font-weight: bold;" th:text="${t.seatNumber}">
-                            </td>
-                            <td>
-                                <span th:if="${t.status.name() == 'PAID'}" class="badge-cinema badge-success">Đã
-                                    TT</span>
-                                <span th:if="${t.status.name() == 'CHECKED_IN'}" class="badge-cinema badge-warning">Đã
-                                    vào</span>
-                                <span th:if="${t.status.name() == 'CANCELLED'}" class="badge-cinema badge-secondary">Đã
-                                    hủy</span>
-                            </td>
-                            <td>
-                                <!-- Nút Check-in -->
-                                <form th:if="${t.status.name() == 'PAID'}"
-                                    th:action="@{/staff/tickets/checkin/{id}(id=${t.id})}" method="post"
-                                    class="d-inline">
-                                    <button class="btn btn-sm btn-cinema"
-                                        onclick="return confirm('Xác nhận cho khách vào rạp?');">
-                                        <i class="bi bi-check2-circle"></i> Check-in
-                                    </button>
-                                </form>
-
-                                <!-- Nút Hủy vé -->
-                                <form th:if="${t.status.name() == 'PAID'}"
-                                    th:action="@{/staff/tickets/cancel/{id}(id=${t.id})}" method="post" class="d-inline"
-                                    onsubmit="return confirm('Xác nhận hủy vé này để nhường ghế cho khách khác?');">
-                                    <button class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-x-circle"></i> Hủy
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </main>
     </div>

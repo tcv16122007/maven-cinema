@@ -8,12 +8,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 @ControllerAdvice
 public class GlobalControllerAdvice {
-
     private final UserRepository userRepository;
-
-    public GlobalControllerAdvice(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
+    public GlobalControllerAdvice(UserRepository userRepository) { this.userRepository = userRepository; }
 
     @ModelAttribute("currentUser")
     public User getCurrentUser(Authentication auth) {

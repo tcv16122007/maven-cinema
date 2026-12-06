@@ -7,7 +7,6 @@
 
 <body>
     <div th:replace="~{fragments/navbar :: navbar}"></div>
-
     <div class="container py-5 mt-4">
         <h2 class="fw-bold mb-4 text-white">Vé của tôi</h2>
 
@@ -23,10 +22,9 @@
             <table class="table table-cinema">
                 <thead>
                     <tr>
-                        <th>Mã vé</th>
-                        <th>Phim</th>
-                        <th>Suất chiếu</th>
-                        <th>Ghế</th>
+                        <th>Mã Vé</th>
+                        <th>Phim / Suất chiếu</th>
+                        <th>Phòng / Ghế</th>
                         <th>Tổng tiền</th>
                         <th>Trạng thái</th>
                         <th></th>
@@ -34,27 +32,31 @@
                 </thead>
                 <tbody>
                     <tr th:each="t : ${tickets}">
-                        <td>#<span th:text="${t.id}">1</span></td>
-                        <td class="fw-semibold text-white" th:text="${t.showtime.movie.title}">Phim</td>
+                        <td><strong class="text-warning">RAVEN-<span th:text="${t.id}">1</span></strong></td>
                         <td>
-                            <span th:text="${#temporals.format(t.showtime.startTime, 'HH:mm dd/MM/yyyy')}">--</span>
-                            <br>
-                            <small class="text-secondary-cinema" th:text="${t.showtime.room.name}">Phòng</small>
+                            <span class="text-white fw-semibold" th:text="${t.showtime.movie.title}">Phim</span><br>
+                            <small class="text-secondary-cinema"
+                                th:text="${#temporals.format(t.showtime.startTime, 'HH:mm - dd/MM/yyyy')}">--</small>
                         </td>
-                        <td><strong style="color:#E50914;" th:text="${t.seatNumber}">A1</strong></td>
+                        <td>
+                            <span class="text-white" th:text="${t.showtime.room.name}">Phòng</span><br>
+                            <span style="color:#E50914; font-weight:bold;" th:text="'Ghế ' + ${t.seatNumber}">Ghế</span>
+                        </td>
                         <td th:text="${#numbers.formatDecimal(t.totalPrice, 0, 0, 'COMMA')} + 'đ'">0đ</td>
                         <td>
                             <span th:if="${t.status.name() == 'PAID'}" class="badge-cinema badge-success">Đã thanh
                                 toán</span>
-                            <span th:if="${t.status.name() == 'CANCELLED'}" class="badge-cinema badge-secondary">Đã
-                                hủy</span>
-                            <span th:if="${t.status.name() == 'PENDING'}" class="badge-cinema badge-warning">Chờ
-                                TT</span>
+                            <span th:if="${t.status.name() == 'CHECKED_IN'}" class="badge-cinema badge-warning">Đã vào
+                                rạp</span>
+                            <span th:if="${t.status.name() == 'CANCELLED'}" class="badge-cinema badge-secondary">Chờ
+                                hoàn tiền</span>
+                            <span th:if="${t.status.name() == 'REFUNDED'}" class="badge-cinema badge-danger">Đã hoàn
+                                tiền</span>
                         </td>
                         <td>
                             <form th:if="${t.status.name() == 'PAID'}" th:action="@{/bookings/cancel/{id}(id=${t.id})}"
                                 method="post" class="d-inline"
-                                onsubmit="return confirm('Bạn có chắc muốn hủy vé này?');">
+                                onsubmit="return confirm('Hủy vé sẽ phải ra quầy nhận lại tiền. Bạn chắc chắn?');">
                                 <button class="btn btn-sm btn-outline-danger">Hủy vé</button>
                             </form>
                         </td>
@@ -63,9 +65,7 @@
             </table>
         </div>
     </div>
-
     <div th:replace="~{fragments/footer :: footer}"></div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

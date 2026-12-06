@@ -4,45 +4,27 @@ document.addEventListener('DOMContentLoaded', function () {
     const totalPriceEl = document.getElementById('totalPrice');
     const seatsInput = document.getElementById('seatsInput');
     const submitBtn = document.getElementById('submitBtn');
-    const selected = new Set();
+    const selected = new Map();
 
     function updateSummary() {
         if (selected.size === 0) {
-            selectedSeatsEl.textContent = 'Chưa chọn';
-            totalPriceEl.textContent = '0đ';
-            submitBtn.disabled = true;
-            seatsInput.value = '';
-            return;
+            selectedSeatsEl.textContent = 'Chưa chọn'; totalPriceEl.textContent = '0đ';
+            submitBtn.disabled = true; seatsInput.value = ''; return;
         }
-        const arr = Array.from(selected).sort();
-        selectedSeatsEl.textContent = arr.join(', ');
-
-        // Lấy giá vé từ attribute data-price
-        const price = parseFloat(document.querySelector('.seat').dataset.price) || 0;
-        const total = arr.length * price;
+        let total = 0; const arr = [];
+        selected.forEach((price, code) => { arr.push(code); total += price; });
+        selectedSeatsEl.textContent = arr.sort().join(', ');
         totalPriceEl.textContent = total.toLocaleString('vi-VN') + 'đ';
-        seatsInput.value = arr.join(',');
-        submitBtn.disabled = false;
+        seatsInput.value = arr.join(','); submitBtn.disabled = false;
     }
 
     seats.forEach(seat => {
         seat.addEventListener('click', function () {
-            const seatName = this.dataset.seat;
-            if (selected.has(seatName)) {
-                selected.delete(seatName);
-                this.classList.remove('selected');
-            } else {
-                selected.add(seatName);
-                this.classList.add('selected');
-            }
+            const seatCode = this.dataset.seat;
+            const price = parseFloat(this.dataset.price) || 0;
+            if (selected.has(seatCode)) { selected.delete(seatCode); this.classList.remove('selected'); }
+            else { selected.set(seatCode, price); this.classList.add('selected'); }
             updateSummary();
         });
-    });
-
-    document.getElementById('bookingForm').addEventListener('submit', function (e) {
-        if (selected.size === 0) {
-            e.preventDefault();
-            alert('Vui lòng chọn ít nhất 1 ghế');
-        }
     });
 });

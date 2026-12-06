@@ -6,52 +6,118 @@
 </head>
 
 <body>
-    <div class="d-flex">
+    <div class="admin-layout">
         <div th:replace="~{fragments/sidebar :: sidebar('showtimes')}"></div>
-        <main class="admin-content flex-grow-1">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="fw-bold mb-0">📅 Quản lý suất chiếu</h2>
-                <a th:href="@{/admin/showtimes/new}" class="btn btn-cinema"><i class="bi bi-plus-lg"></i> Thêm suất</a>
+        <main class="admin-content">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="fw-bold mb-0 text-white">📅 Quản lý suất chiếu</h2>
+                <a th:href="@{/admin/showtimes/new}" class="btn btn-outline-cinema"><i class="bi bi-plus-lg"></i> Thêm
+                    thủ công</a>
             </div>
 
             <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
             <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
+            <div class="cinema-card p-3 mb-4" style="border-left: 4px solid #E50914;">
+                <h6 class="text-white mb-3">⚡ Tự động lấp đầy lịch chiếu</h6>
+                <form th:action="@{/admin/showtimes/auto-generate}" method="post" class="row g-2 align-items-end">
+                    <div class="col-lg-2 col-md-3">
+                        <label class="form-label small mb-1">Chọn Phim</label>
+                        <select name="movieId" class="form-select form-select-sm" required>
+                            <option value="">-- Phim --</option>
+                            <option th:each="m : ${movies}" th:value="${m.id}" th:text="${m.title}"></option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-3">
+                        <label class="form-label small mb-1">Chọn Phòng</label>
+                        <select name="roomId" class="form-select form-select-sm">
+                            <option value="">Tất cả phòng</option>
+                            <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-2">
+                        <label class="form-label small mb-1">Từ ngày</label>
+                        <input type="date" name="startDateStr" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-lg-2 col-md-2">
+                        <label class="form-label small mb-1">Đến ngày</label>
+                        <input type="date" name="endDateStr" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-lg-1 col-md-1">
+                        <label class="form-label small mb-1">Mở</label>
+                        <input type="time" name="startTimeStr" class="form-control form-control-sm" value="08:00"
+                            required>
+                    </div>
+                    <div class="col-lg-1 col-md-1">
+                        <label class="form-label small mb-1">Đóng</label>
+                        <input type="time" name="endTimeStr" class="form-control form-control-sm" value="23:00"
+                            required>
+                    </div>
+                    <div class="col-lg-1 col-md-2">
+                        <label class="form-label small mb-1">Giá vé</label>
+                        <input type="number" name="price" class="form-control form-control-sm" value="80000" step="1000"
+                            required>
+                    </div>
+                    <div class="col-lg-1 col-md-2">
+                        <button type="submit" class="btn btn-cinema btn-sm w-100"
+                            onclick="return confirm('Bạn có chắc muốn tự động xếp lịch?');">Chạy</button>
+                    </div>
+                </form>
+            </div>
+
             <div class="cinema-card p-3">
-                <table class="table table-cinema">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Phim</th>
-                            <th>Phòng</th>
-                            <th>Thời gian</th>
-                            <th>Giá vé</th>
-                            <th>Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="st : ${showtimes}">
-                            <td th:text="${st.id}">1</td>
-                            <td class="fw-semibold" th:text="${st.movie.title}">Phim</td>
-                            <td th:text="${st.room.name}">Phòng</td>
-                            <td th:text="${#temporals.format(st.startTime, 'HH:mm dd/MM/yyyy')}">-</td>
-                            <td style="color:#E50914; font-weight:bold;"
-                                th:text="${#numbers.formatDecimal(st.price, 0, 0, 'COMMA')} + 'đ'">0đ</td>
-                            <td>
-                                <a th:href="@{/admin/showtimes/edit/{id}(id=${st.id})}"
-                                    class="btn btn-sm btn-outline-cinema"><i class="bi bi-pencil"></i> Sửa</a>
-                                <form th:action="@{/admin/showtimes/delete/{id}(id=${st.id})}" method="post"
-                                    class="d-inline" onsubmit="return confirm('Xóa suất chiếu này?');">
-                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i>
-                                        Xóa</button>
-                                </form>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div th:if="${#lists.isEmpty(showtimes)}" class="text-center py-4 text-secondary-cinema">Chưa có suất
+                    chiếu nào.</div>
+                <div class="table-responsive" th:if="${not #lists.isEmpty(showtimes)}">
+                    <table class="table table-cinema">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">STT</th>
+                                <th>Phim</th>
+                                <th>Phòng</th>
+                                <th style="width: 200px;">Thời gian</th>
+                                <th>Giá vé</th>
+                                <th style="width: 150px;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="st, stt : ${showtimes}">
+                                <td th:text="${stt.count}">1</td>
+                                <td class="fw-semibold text-white" th:text="${st.movie.title}">Phim</td>
+                                <td th:text="${st.room.name}">Phòng</td>
+                                <!-- XỬ LÝ ĐỔI MÀU THỜI GIAN ĐÃ QUA -->
+                                <td style="white-space: nowrap;">
+                                    <span th:if="${st.startTime.isBefore(T(java.time.LocalDateTime).now())}"
+                                        class="text-secondary-cinema">
+                                        <del th:text="${#temporals.format(st.startTime, 'HH:mm - dd/MM/yyyy')}"></del>
+                                        (Đã qua)
+                                    </span>
+                                    <span th:if="${!st.startTime.isBefore(T(java.time.LocalDateTime).now())}">
+                                        <span style="color:#E50914; font-weight:bold;"
+                                            th:text="${#temporals.format(st.startTime, 'HH:mm')}"></span>
+                                        <span class="text-secondary-cinema mx-1">|</span>
+                                        <span th:text="${#temporals.format(st.startTime, 'dd/MM/yyyy')}"></span>
+                                    </span>
+                                </td>
+                                <td style="color:#E50914; font-weight:bold;"
+                                    th:text="${#numbers.formatDecimal(st.price, 0, 0, 'COMMA')} + 'đ'">0đ</td>
+                                <td>
+                                    <a th:href="@{/admin/showtimes/edit/{id}(id=${st.id})}"
+                                        class="btn btn-sm btn-outline-cinema"><i class="bi bi-pencil"></i> Sửa</a>
+                                    <form th:action="@{/admin/showtimes/delete/{id}(id=${st.id})}" method="post"
+                                        class="d-inline" onsubmit="return confirm('Xóa suất chiếu này?');">
+                                        <button class="btn btn-sm btn-outline-danger"><i
+                                                class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </main>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

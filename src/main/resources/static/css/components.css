@@ -6,6 +6,7 @@
     font-weight: 600;
     padding: 8px 24px;
     border-radius: 6px;
+    transition: 0.2s;
 }
 
 .btn-cinema:hover,
@@ -37,11 +38,11 @@
     border-radius: 10px;
     overflow: hidden;
     transition: transform 0.2s, border-color 0.2s;
-    height: 100%;
+    /* Đã xóa bỏ height: 100% để khung không bị kéo dài */
 }
 
 .cinema-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-3px);
     border-color: var(--cinema-accent);
 }
 
@@ -80,6 +81,7 @@
 .table-cinema {
     color: var(--cinema-text);
     vertical-align: middle;
+    margin-bottom: 0;
 }
 
 .table-cinema thead th {

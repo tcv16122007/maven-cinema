@@ -1,4 +1,4 @@
-/* Auth (Đăng nhập/Đăng ký) */
+/* Auth */
 .auth-wrapper {
     min-height: 100vh;
     display: flex;
@@ -33,7 +33,6 @@
 }
 
 .seat {
-    width: 36px;
     height: 36px;
     border-radius: 4px 4px 8px 8px;
     border: 1px solid var(--cinema-border);
@@ -45,23 +44,59 @@
     align-items: center;
     justify-content: center;
     user-select: none;
-    transition: background 0.15s;
+    transition: 0.15s;
 }
 
-.seat:hover:not(.occupied) {
+/* Ghế Thường */
+.seat-normal {
+    width: 42px;
+}
+
+.seat-normal:hover:not(.occupied) {
     background: #3a3a3a;
 }
 
-.seat.selected {
-    background: var(--cinema-accent);
-    border-color: var(--cinema-accent);
-    color: white;
+/* Ghế VIP */
+.seat-vip {
+    width: 42px;
+    background: #f1c40f;
+    color: #000;
+    border-color: #f1c40f;
+    font-weight: bold;
 }
 
+.seat-vip:hover:not(.occupied) {
+    background: #d4ac0d;
+}
+
+/* Ghế Đôi (Couple) */
+.seat-couple {
+    width: 92px;
+    grid-column: span 2;
+    background: #e84393;
+    color: #fff;
+    border-color: #e84393;
+    font-weight: bold;
+}
+
+.seat-couple:hover:not(.occupied) {
+    background: #c0392b;
+}
+
+/* Trạng thái ghế */
 .seat.occupied {
-    background: #444;
-    color: #666;
+    background: #444 !important;
+    color: #666 !important;
+    border-color: #444 !important;
     cursor: not-allowed;
+}
+
+.seat.selected {
+    background: var(--cinema-accent) !important;
+    border-color: var(--cinema-accent) !important;
+    color: #fff !important;
+    transform: scale(1.1);
+    box-shadow: 0 0 10px rgba(229, 9, 20, 0.6);
 }
 
 .seat-legend {

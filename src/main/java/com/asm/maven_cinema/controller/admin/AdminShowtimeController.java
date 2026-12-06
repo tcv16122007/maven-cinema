@@ -35,8 +35,6 @@ public class AdminShowtimeController {
     @GetMapping
     public String list(Model model) {
         List<Showtime> showtimes = showtimeRepo.findAll();
-        
-        // FIX WARNING: Đổi Showtime::getStartTime thành lambda (Showtime st) -> st.getStartTime()
         showtimes.sort(Comparator.comparing((Showtime st) -> st.getStartTime())
                 .thenComparing(st -> st.getMovie().getTitle()));
 
@@ -84,7 +82,6 @@ public class AdminShowtimeController {
             LocalDateTime existStart = s.getStartTime();
             LocalDateTime existEnd = existStart.plusMinutes(s.getMovie().getDuration());
             
-            // Check giao nhau (đã tính cả 15 phút dọn dẹp)
             if (newStart.isBefore(existEnd.plusMinutes(15)) && newEnd.plusMinutes(15).isAfter(existStart)) {
                 ra.addFlashAttribute("error", "Trùng lịch! " + r.getName() + " đã chiếu phim '" + s.getMovie().getTitle() + "' lúc " + existStart.toLocalTime().toString().substring(0,5));
                 return showtime.getId() == null ? "redirect:/admin/showtimes/new" : "redirect:/admin/showtimes/edit/" + showtime.getId();
@@ -117,6 +114,11 @@ public class AdminShowtimeController {
                 ra.addFlashAttribute("error", "Ngày kết thúc phải sau ngày bắt đầu!");
                 return "redirect:/admin/showtimes";
             }
+            
+            if (startTime.isAfter(endTime) || startTime.equals(endTime)) {
+                 ra.addFlashAttribute("error", "Giờ mở cửa phải nhỏ hơn giờ đóng cửa!");
+                 return "redirect:/admin/showtimes";
+            }
 
             List<Room> roomsToProcess = new ArrayList<>();
             if (roomId != null) {
@@ -136,6 +138,11 @@ public class AdminShowtimeController {
             int generatedCount = 0;
             LocalDate currentDate = startDate;
 
+            System.out.println("\n=== BẮT ĐẦU AUTO-SCHEDULE ===");
+            System.out.println("Phim: " + movie.getTitle() + " (" + duration + " phút)");
+            System.out.println("Khung giờ chọn: " + startTime + " -> " + endTime);
+            System.out.println("Số phòng xử lý: " + roomsToProcess.size());
+
             while (!currentDate.isAfter(endDate)) {
                 for (Room room : roomsToProcess) {
                     LocalDateTime currentSlot = LocalDateTime.of(currentDate, startTime);
@@ -146,7 +153,12 @@ public class AdminShowtimeController {
 
                     while (true) {
                         LocalDateTime movieEndTime = currentSlot.plusMinutes(duration);
-                        if (movieEndTime.isAfter(limitTime)) break; 
+                        
+                        // ĐIỀU KIỆN DỪNG: Nếu giờ kết thúc phim vượt quá giờ đóng cửa
+                        if (movieEndTime.isAfter(limitTime)) {
+                            System.out.println("- Ngày " + currentDate + " | Phòng " + room.getName() + ": Hết giờ (Suất cuối kết thúc lúc " + movieEndTime.toLocalTime() + ", đóng cửa lúc " + limitTime.toLocalTime() + ")");
+                            break; 
+                        }
 
                         boolean isOverlap = false;
                         LocalDateTime nextAvailableSlot = currentSlot;
@@ -154,6 +166,7 @@ public class AdminShowtimeController {
                         for (Showtime c : dailyShows) {
                             LocalDateTime cStart = c.getStartTime();
                             LocalDateTime cEnd = cStart.plusMinutes(c.getMovie().getDuration()).plusMinutes(cleanupTime);
+                            
                             if (currentSlot.isBefore(cEnd) && movieEndTime.plusMinutes(cleanupTime).isAfter(cStart)) {
                                 isOverlap = true;
                                 if (cEnd.isAfter(nextAvailableSlot)) {
@@ -168,17 +181,28 @@ public class AdminShowtimeController {
                             showtimeRepo.save(newSt);
                             generatedCount++;
                             dailyShows.add(newSt);
+                            System.out.println("+ Đã xếp thành công: " + room.getName() + " lúc " + currentSlot.toLocalTime());
                             currentSlot = movieEndTime.plusMinutes(cleanupTime);
                         } else {
+                            System.out.println("! Trùng lịch tại " + room.getName() + " lúc " + currentSlot.toLocalTime() + ". Dời đến: " + nextAvailableSlot.toLocalTime());
                             currentSlot = nextAvailableSlot;
                         }
                     }
                 }
                 currentDate = currentDate.plusDays(1);
             }
-            ra.addFlashAttribute("success", "Đã tự động xếp thành công " + generatedCount + " suất chiếu.");
+            
+            System.out.println("=== KẾT THÚC: Tổng cộng " + generatedCount + " suất ===\n");
+
+            if (generatedCount == 0) {
+                ra.addFlashAttribute("error", "Không thể xếp suất nào! Hãy nhìn xuống cửa sổ Terminal của VS Code để xem chi tiết lý do (thường do phim quá dài so với khung giờ).");
+            } else {
+                ra.addFlashAttribute("success", "Đã tự động xếp thành công " + generatedCount + " suất chiếu.");
+            }
+            
         } catch (Exception e) {
             ra.addFlashAttribute("error", "Lỗi: " + e.getMessage());
+            e.printStackTrace();
         }
         return "redirect:/admin/showtimes";
     }

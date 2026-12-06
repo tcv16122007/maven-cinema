@@ -100,6 +100,7 @@ public class AdminShowtimeController {
                                @RequestParam String startTimeStr,
                                @RequestParam String endTimeStr,
                                @RequestParam Double price,
+                               @RequestParam(defaultValue = "0") Integer maxShowsPerDay, // THÊM THAM SỐ NÀY
                                RedirectAttributes ra) {
         try {
             Movie movie = movieRepo.findById(movieId).orElse(null);
@@ -138,11 +139,6 @@ public class AdminShowtimeController {
             int generatedCount = 0;
             LocalDate currentDate = startDate;
 
-            System.out.println("\n=== BẮT ĐẦU AUTO-SCHEDULE ===");
-            System.out.println("Phim: " + movie.getTitle() + " (" + duration + " phút)");
-            System.out.println("Khung giờ chọn: " + startTime + " -> " + endTime);
-            System.out.println("Số phòng xử lý: " + roomsToProcess.size());
-
             while (!currentDate.isAfter(endDate)) {
                 for (Room room : roomsToProcess) {
                     LocalDateTime currentSlot = LocalDateTime.of(currentDate, startTime);
@@ -150,13 +146,19 @@ public class AdminShowtimeController {
                     LocalDateTime startOfDay = LocalDateTime.of(currentDate, LocalTime.MIN);
                     LocalDateTime endOfDay = LocalDateTime.of(currentDate, LocalTime.MAX);
                     List<Showtime> dailyShows = showtimeRepo.findByRoomIdAndStartTimeBetween(room.getId(), startOfDay, endOfDay);
+                    
+                    int showsTodayForThisRoom = 0; // ĐẾM SỐ SUẤT ĐÃ TẠO TRONG NGÀY
 
                     while (true) {
+                        // NẾU ĐÃ ĐẠT GIỚI HẠN MAX SHOWS -> DỪNG LẤP LỊCH PHÒNG NÀY HÔM NAY
+                        if (maxShowsPerDay > 0 && showsTodayForThisRoom >= maxShowsPerDay) {
+                            System.out.println("- Đã đạt giới hạn " + maxShowsPerDay + " suất/ngày tại phòng " + room.getName() + ". Nghỉ.");
+                            break;
+                        }
+
                         LocalDateTime movieEndTime = currentSlot.plusMinutes(duration);
                         
-                        // ĐIỀU KIỆN DỪNG: Nếu giờ kết thúc phim vượt quá giờ đóng cửa
                         if (movieEndTime.isAfter(limitTime)) {
-                            System.out.println("- Ngày " + currentDate + " | Phòng " + room.getName() + ": Hết giờ (Suất cuối kết thúc lúc " + movieEndTime.toLocalTime() + ", đóng cửa lúc " + limitTime.toLocalTime() + ")");
                             break; 
                         }
 
@@ -180,11 +182,10 @@ public class AdminShowtimeController {
                                     .movie(movie).room(room).startTime(currentSlot).price(price).build();
                             showtimeRepo.save(newSt);
                             generatedCount++;
+                            showsTodayForThisRoom++;
                             dailyShows.add(newSt);
-                            System.out.println("+ Đã xếp thành công: " + room.getName() + " lúc " + currentSlot.toLocalTime());
                             currentSlot = movieEndTime.plusMinutes(cleanupTime);
                         } else {
-                            System.out.println("! Trùng lịch tại " + room.getName() + " lúc " + currentSlot.toLocalTime() + ". Dời đến: " + nextAvailableSlot.toLocalTime());
                             currentSlot = nextAvailableSlot;
                         }
                     }
@@ -192,17 +193,14 @@ public class AdminShowtimeController {
                 currentDate = currentDate.plusDays(1);
             }
             
-            System.out.println("=== KẾT THÚC: Tổng cộng " + generatedCount + " suất ===\n");
-
             if (generatedCount == 0) {
-                ra.addFlashAttribute("error", "Không thể xếp suất nào! Hãy nhìn xuống cửa sổ Terminal của VS Code để xem chi tiết lý do (thường do phim quá dài so với khung giờ).");
+                ra.addFlashAttribute("error", "Không thể xếp suất nào! Lịch đã kín hoặc phim quá dài.");
             } else {
                 ra.addFlashAttribute("success", "Đã tự động xếp thành công " + generatedCount + " suất chiếu.");
             }
             
         } catch (Exception e) {
             ra.addFlashAttribute("error", "Lỗi: " + e.getMessage());
-            e.printStackTrace();
         }
         return "redirect:/admin/showtimes";
     }

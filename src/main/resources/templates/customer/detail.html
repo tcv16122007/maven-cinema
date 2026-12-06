@@ -3,13 +3,41 @@
 
 <head>
     <th:block th:replace="~{fragments/head :: head(${movie.title})}"></th:block>
+    <style>
+        /* CSS cho Accordion Phòng chiếu */
+        .accordion-button {
+            background-color: #242424 !important;
+            color: #FFF !important;
+            box-shadow: none !important;
+            border: 1px solid #333 !important;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background-color: rgba(229, 9, 20, 0.1) !important;
+            color: #E50914 !important;
+            border-color: #E50914 !important;
+        }
+
+        .accordion-button::after {
+            filter: invert(1);
+            /* Đổi màu mũi tên sang trắng */
+        }
+
+        .accordion-item {
+            background-color: #1a1a1a;
+            border: none;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+    </style>
 </head>
 
 <body>
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
     <div class="container py-5 mt-4">
-        <div class="row g-4">
+        <div class="row g-5">
             <!-- Poster -->
             <div class="col-md-4">
                 <img th:src="${movie.posterUrl}" class="img-fluid rounded shadow w-100" th:alt="${movie.title}"
@@ -30,36 +58,96 @@
                             th:text="${movie.releaseDate != null ? #temporals.format(movie.releaseDate, 'dd/MM/yyyy') : 'Sắp ra mắt'}">01/01/2026</span></span>
                 </div>
 
-                <h5 class="fw-bold text-white">Nội dung phim</h5>
-                <p class="text-secondary-cinema mb-4" style="line-height: 1.8;" th:text="${movie.description}">Mô tả...
-                </p>
+                <h5 class="fw-bold text-white mb-2">Nội dung phim</h5>
+                <p class="text-secondary-cinema mb-4"
+                    style="line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;"
+                    th:text="${movie.description}">Mô tả...</p>
 
-                <hr style="border-color:#333;">
+                <hr style="border-color:#333; margin: 30px 0;">
 
-                <h5 class="fw-bold mb-3 text-white">🎟️ Chọn suất chiếu</h5>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0 text-white">🎟️ Chọn suất chiếu</h4>
 
-                <!-- Nếu không có suất chiếu -->
-                <div th:if="${#lists.isEmpty(showtimes)}" class="alert alert-warning">
+                    <!-- Dropdown chọn Ngày (Chỉ hiện khi có lịch) -->
+                    <select th:if="${not #maps.isEmpty(schedule)}" id="date-select" class="form-select w-auto"
+                        style="background: #1E1E1E; color: #FFF; border-color: #E50914; font-weight: bold;">
+                        <option th:each="entry : ${schedule}" th:value="${entry.key}"
+                            th:text="${#temporals.format(entry.key, 'EEEE - dd/MM/yyyy')}">
+                        </option>
+                    </select>
+                </div>
+
+                <div th:if="${#maps.isEmpty(schedule)}" class="alert alert-warning">
                     Hiện tại chưa có suất chiếu cho phim này. Vui lòng quay lại sau!
                 </div>
 
-                <!-- Nếu có suất chiếu -->
-                <div class="d-flex flex-wrap gap-3" th:if="${not #lists.isEmpty(showtimes)}">
-                    <a th:each="st : ${showtimes}" th:href="@{/booking/{id}(id=${st.id})}"
-                        class="btn btn-outline-cinema d-flex flex-column align-items-center py-2 px-4 text-decoration-none">
-                        <strong style="font-size: 18px;"
-                            th:text="${#temporals.format(st.startTime, 'HH:mm')}">18:00</strong>
-                        <small class="text-secondary-cinema"
-                            th:text="${#temporals.format(st.startTime, 'dd/MM')}">16/11</small>
-                        <small class="text-secondary-cinema" th:text="${st.room.name}">Phòng 1</small>
-                    </a>
+                <!-- DANH SÁCH PHÒNG DẠNG ACCORDION -->
+                <div th:if="${not #maps.isEmpty(schedule)}">
+                    <div th:each="entry : ${schedule}" th:id="'date-group-' + ${entry.key}" class="date-group"
+                        th:classappend="${entry.key == firstDate} ? '' : 'd-none'">
+
+                        <div class="accordion" th:id="'accordion-' + ${entry.key}">
+                            <div class="accordion-item" th:each="roomEntry, stat : ${entry.value}">
+
+                                <!-- Thanh tiêu đề Phòng -->
+                                <h2 class="accordion-header">
+                                    <button th:class="'accordion-button ' + (${stat.index != 0} ? 'collapsed' : '')"
+                                        type="button" data-bs-toggle="collapse"
+                                        th:attr="data-bs-target='#collapse-' + ${entry.key} + '-' + ${roomEntry.key.id}">
+                                        <i class="bi bi-door-open-fill me-2"></i>
+                                        <span th:text="${roomEntry.key.name}">Tên phòng</span>
+                                    </button>
+                                </h2>
+
+                                <!-- Nội dung các khung giờ -->
+                                <div th:id="'collapse-' + ${entry.key} + '-' + ${roomEntry.key.id}"
+                                    th:class="'accordion-collapse collapse ' + (${stat.index == 0} ? 'show' : '')"
+                                    th:attr="data-bs-parent='#accordion-' + ${entry.key}">
+                                    <div class="accordion-body">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <a th:each="st : ${roomEntry.value}" th:href="@{/booking/{id}(id=${st.id})}"
+                                                class="btn btn-outline-cinema py-2 px-3"
+                                                style="font-weight: bold; font-size: 14px;">
+                                                <i class="bi bi-clock"></i> <span
+                                                    th:text="${#temporals.format(st.startTime, 'HH:mm')}"></span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
+
             </div>
         </div>
     </div>
 
     <div th:replace="~{fragments/footer :: footer}"></div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Javascript đổi ngày -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dateSelect = document.getElementById('date-select');
+            if (dateSelect) {
+                dateSelect.addEventListener('change', function () {
+                    var selectedDate = this.value;
+                    // Ẩn tất cả các nhóm ngày
+                    document.querySelectorAll('.date-group').forEach(function (group) {
+                        group.classList.add('d-none');
+                    });
+                    // Hiện nhóm ngày được chọn
+                    var targetGroup = document.getElementById('date-group-' + selectedDate);
+                    if (targetGroup) {
+                        targetGroup.classList.remove('d-none');
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>

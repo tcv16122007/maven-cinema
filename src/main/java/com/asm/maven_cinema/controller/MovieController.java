@@ -1,14 +1,20 @@
 package com.asm.maven_cinema.controller;
 
 import com.asm.maven_cinema.entity.Movie;
+import com.asm.maven_cinema.entity.Room;
+import com.asm.maven_cinema.entity.Showtime;
 import com.asm.maven_cinema.repository.MovieRepository;
 import com.asm.maven_cinema.repository.ShowtimeRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/movies")
@@ -40,10 +46,22 @@ public class MovieController {
         Movie movie = movieRepository.findById(id).orElse(null);
         if (movie == null) return "redirect:/movies";
         
+        List<Showtime> showtimes = showtimeRepository.findByMovieIdAndStartTimeAfterOrderByStartTimeAsc(id, LocalDateTime.now());
+        
+        // Cấu trúc: Map<Ngày, Map<Phòng, List<Giờ chiếu>>>
+        Map<LocalDate, Map<Room, List<Showtime>>> schedule = new LinkedHashMap<>();
+        for (Showtime st : showtimes) {
+            LocalDate date = st.getStartTime().toLocalDate();
+            Room room = st.getRoom();
+            schedule.putIfAbsent(date, new LinkedHashMap<>());
+            schedule.get(date).putIfAbsent(room, new ArrayList<>());
+            schedule.get(date).get(room).add(st);
+        }
+
         model.addAttribute("movie", movie);
-        // Lấy danh sách suất chiếu trong tương lai
-        model.addAttribute("showtimes", 
-            showtimeRepository.findByMovieIdAndStartTimeAfterOrderByStartTimeAsc(id, LocalDateTime.now()));
+        model.addAttribute("schedule", schedule);
+        // Lấy ngày gần nhất để mặc định hiển thị
+        model.addAttribute("firstDate", schedule.isEmpty() ? null : schedule.keySet().iterator().next());
         return "customer/detail";
     }
 }

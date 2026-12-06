@@ -15,6 +15,9 @@
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" th:href="@{/}">Trang chủ</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/movies}">Phim</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/cinemas}">Hệ thống rạp</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/support}">Hỗ trợ</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/about}">Giới thiệu</a></li>
                     <!-- Khách hàng mới thấy Vé của tôi -->
                     <li class="nav-item" th:if="${currentUser != null && currentUser.role.name() == 'CUSTOMER'}">
                         <a class="nav-link" th:href="@{/bookings}">Vé của tôi</a>

@@ -8,71 +8,129 @@
 <body>
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-    <!-- Hero banner -->
-    <section class="py-5" style="background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);">
-        <div class="container text-center py-4">
-            <h1 class="display-4 fw-bold mb-3" style="color:#E50914">
-                <i class="bi bi-camera-reels-fill"></i> RAVEN CINEMA
-            </h1>
-            <p class="lead text-secondary-cinema mb-4">Trải nghiệm điện ảnh đỉnh cao tại rạp của chúng tôi</p>
-            <a th:href="@{/movies}" class="btn btn-cinema btn-lg px-4">
-                <i class="bi bi-ticket-perforated"></i> Đặt vé ngay
+    <!-- 1. HERO BANNER -->
+    <section class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content text-center">
+            <h1 class="hero-title">TRẢI NGHIỆM ĐIỆN ẢNH<br><span style="color:#E50914;">ĐỈNH CAO</span></h1>
+            <p class="hero-subtitle">Âm thanh vòm Dolby Atmos. Màn hình IMAX. Ghế ngồi hạng thương gia.<br>Đặt vé ngay
+                để không bỏ lỡ những siêu phẩm mới nhất.</p>
+            <a th:href="@{/movies}" class="btn btn-cinema btn-lg px-5 py-3 mt-3"
+                style="border-radius: 30px; font-size: 18px;">
+                <i class="bi bi-ticket-perforated-fill"></i> MUA VÉ NGAY
             </a>
         </div>
     </section>
 
-    <!-- Now showing -->
+    <!-- 2. TIỆN ÍCH RẠP PHIM -->
     <section class="container py-5">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="h3 fw-bold mb-0 text-white">🎬 Phim đang chiếu</h2>
-            <a th:href="@{/movies}" class="btn btn-outline-cinema btn-sm">Xem tất cả <i
+        <div class="row text-center g-4">
+            <div class="col-md-4">
+                <div class="p-4 rounded" style="background: #1E1E1E; border: 1px solid #333;">
+                    <i class="bi bi-projector" style="font-size: 40px; color: #E50914;"></i>
+                    <h5 class="mt-3 text-white">Công nghệ IMAX</h5>
+                    <p class="text-secondary-cinema small mb-0">Trải nghiệm hình ảnh sắc nét vượt trội với hệ thống máy
+                        chiếu Laser 4K.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 rounded" style="background: #1E1E1E; border: 1px solid #333;">
+                    <i class="bi bi-volume-up" style="font-size: 40px; color: #E50914;"></i>
+                    <h5 class="mt-3 text-white">Dolby Atmos</h5>
+                    <p class="text-secondary-cinema small mb-0">Hệ thống âm thanh vòm 360 độ đưa bạn vào từng khung hình
+                        chân thực nhất.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 rounded" style="background: #1E1E1E; border: 1px solid #333;">
+                    <i class="bi bi-cup-hot" style="font-size: 40px; color: #E50914;"></i>
+                    <h5 class="mt-3 text-white">Combo Bắp Nước</h5>
+                    <p class="text-secondary-cinema small mb-0">Thưởng thức bắp rang bơ nóng hổi và nước ngọt mát lạnh
+                        với giá ưu đãi.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. PHIM ĐANG CHIẾU -->
+    <section class="container py-4">
+        <div class="d-flex justify-content-between align-items-end mb-4 border-bottom border-secondary pb-2">
+            <div>
+                <h2 class="fw-bold mb-1 text-white" style="font-size: 28px;">PHIM ĐANG CHIẾU</h2>
+                <p class="text-secondary-cinema mb-0 small">Những bộ phim bom tấn đang làm mưa làm gió tại rạp</p>
+            </div>
+            <a th:href="@{/movies}" class="text-decoration-none" style="color: #E50914; font-weight: 600;">Xem tất cả <i
                     class="bi bi-arrow-right"></i></a>
         </div>
 
         <div class="row g-4" th:if="${not #lists.isEmpty(nowShowing)}">
             <div class="col-6 col-md-4 col-lg-3" th:each="movie : ${nowShowing}">
-                <!-- SỬA TẠI ĐÂY: Dùng onclick để chuyển trang -->
-                <div class="cinema-card h-100" style="cursor: pointer;"
+                <div class="cinema-card movie-card h-100" style="cursor: pointer;"
                     th:onclick="'window.location.href=\'' + @{/movies/{id}(id=${movie.id})} + '\''">
 
-                    <img th:src="${movie.posterUrl}" th:alt="${movie.title}" class="movie-poster"
-                        onerror="this.src='https://placehold.co/300x450/1E1E1E/E50914?text=No+Img'">
+                    <div class="position-relative">
+                        <img th:src="${movie.posterUrl}" th:alt="${movie.title}" class="movie-poster"
+                            onerror="this.src='https://placehold.co/300x450/1E1E1E/E50914?text=No+Img'">
+                        <!-- Nhãn độ tuổi hoặc trạng thái -->
+                        <span class="badge-cinema badge-danger position-absolute"
+                            style="top: 10px; left: 10px; font-size: 11px;">
+                            <i class="bi bi-star-fill"></i> HOT
+                        </span>
+                    </div>
                     <div class="p-3">
-                        <h5 class="mb-2 text-white text-truncate" th:text="${movie.title}">Title</h5>
-                        <p class="text-secondary-cinema small mb-0">
-                            <i class="bi bi-clock"></i>
-                            <span th:text="${movie.duration}">120</span> phút
-                        </p>
+                        <h6 class="mb-2 text-white text-truncate fw-bold" th:text="${movie.title}">Tên Phim</h6>
+                        <div class="d-flex justify-content-between text-secondary-cinema small">
+                            <span><i class="bi bi-clock"></i> <span th:text="${movie.duration}">120</span> phút</span>
+                            <span><i class="bi bi-tag-fill"></i> <span
+                                    th:text="${movie.category != null ? movie.category.name : 'Đang cập nhật'}">Thể
+                                    loại</span></span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <p th:if="${#lists.isEmpty(nowShowing)}" class="text-secondary-cinema">Chưa có phim đang chiếu.</p>
+        <div th:if="${#lists.isEmpty(nowShowing)}" class="text-center py-5 text-secondary-cinema">
+            <h5>Chưa có phim đang chiếu.</h5>
+        </div>
     </section>
 
-    <!-- Coming soon -->
-    <section class="container pb-5">
-        <h2 class="h3 fw-bold mb-4 text-white">🚀 Phim sắp chiếu</h2>
+    <!-- 4. PHIM SẮP CHIẾU -->
+    <section class="container py-4 mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-4 border-bottom border-secondary pb-2">
+            <div>
+                <h2 class="fw-bold mb-1 text-white" style="font-size: 28px;">PHIM SẮP CHIẾU</h2>
+                <p class="text-secondary-cinema mb-0 small">Đón chờ những siêu phẩm bùng nổ sắp tới</p>
+            </div>
+        </div>
+
         <div class="row g-4" th:if="${not #lists.isEmpty(comingSoon)}">
             <div class="col-6 col-md-4 col-lg-3" th:each="movie : ${comingSoon}">
-                <!-- SỬA TẠI ĐÂY: Dùng onclick để chuyển trang -->
-                <div class="cinema-card h-100" style="cursor: pointer;"
+                <div class="cinema-card movie-card h-100" style="cursor: pointer;"
                     th:onclick="'window.location.href=\'' + @{/movies/{id}(id=${movie.id})} + '\''">
 
-                    <img th:src="${movie.posterUrl}" th:alt="${movie.title}" class="movie-poster"
-                        onerror="this.src='https://placehold.co/300x450/1E1E1E/E50914?text=No+Img'">
+                    <div class="position-relative">
+                        <!-- Làm tối ảnh phim sắp chiếu -->
+                        <img th:src="${movie.posterUrl}" th:alt="${movie.title}" class="movie-poster"
+                            style="opacity: 0.7;"
+                            onerror="this.src='https://placehold.co/300x450/1E1E1E/E50914?text=No+Img'">
+                        <span class="badge-cinema badge-warning position-absolute"
+                            style="top: 10px; left: 10px; font-size: 11px; color: #000;">
+                            SẮP CHIẾU
+                        </span>
+                    </div>
                     <div class="p-3">
-                        <h5 class="mb-2 text-white text-truncate" th:text="${movie.title}">Title</h5>
-                        <p class="text-secondary-cinema small mb-0">
-                            <i class="bi bi-calendar"></i>
-                            <span
-                                th:text="${movie.releaseDate != null ? #temporals.format(movie.releaseDate, 'dd/MM/yyyy') : 'Sắp ra mắt'}">01/01/2026</span>
-                        </p>
+                        <h6 class="mb-2 text-white text-truncate fw-bold" th:text="${movie.title}">Tên Phim</h6>
+                        <div class="d-flex justify-content-between text-secondary-cinema small">
+                            <span><i class="bi bi-calendar-event"></i> <span
+                                    th:text="${movie.releaseDate != null ? #temporals.format(movie.releaseDate, 'dd/MM/yyyy') : 'Sắp ra mắt'}">01/01/2026</span></span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <p th:if="${#lists.isEmpty(comingSoon)}" class="text-secondary-cinema">Chưa có phim sắp chiếu.</p>
+        <div th:if="${#lists.isEmpty(comingSoon)}" class="text-center py-5 text-secondary-cinema">
+            <h5>Chưa có phim sắp chiếu.</h5>
+        </div>
     </section>
 
     <div th:replace="~{fragments/footer :: footer}"></div>

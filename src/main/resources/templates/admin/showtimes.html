@@ -8,16 +8,19 @@
 <body>
     <div class="admin-layout">
         <div th:replace="~{fragments/sidebar :: sidebar('showtimes')}"></div>
+
         <main class="admin-content">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="fw-bold mb-0 text-white">📅 Quản lý suất chiếu</h2>
-                <a th:href="@{/admin/showtimes/new}" class="btn btn-outline-cinema"><i class="bi bi-plus-lg"></i> Thêm
-                    thủ công</a>
+                <a th:href="@{/admin/showtimes/new}" class="btn btn-outline-cinema">
+                    <i class="bi bi-plus-lg"></i> Thêm thủ công
+                </a>
             </div>
 
             <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
             <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
+            <!-- Form Tự động xếp lịch -->
             <div class="cinema-card p-3 mb-4" style="border-left: 4px solid #E50914;">
                 <h6 class="text-white mb-3">⚡ Tự động lấp đầy lịch chiếu</h6>
                 <form th:action="@{/admin/showtimes/auto-generate}" method="post" class="row g-2 align-items-end">
@@ -58,16 +61,24 @@
                         <input type="number" name="price" class="form-control form-control-sm" value="80000" step="1000"
                             required>
                     </div>
+                    <!-- Ô Tối đa/ngày -->
+                    <div class="col-lg-1 col-md-2">
+                        <label class="form-label small mb-1" title="0 = Không giới hạn">Tối đa/ngày</label>
+                        <input type="number" name="maxShowsPerDay" class="form-control form-control-sm" value="0"
+                            min="0">
+                    </div>
                     <div class="col-lg-1 col-md-2">
                         <button type="submit" class="btn btn-cinema btn-sm w-100"
-                            onclick="return confirm('Bạn có chắc muốn tự động xếp lịch?');">Chạy</button>
+                            onclick="return confirm('Hệ thống sẽ tự động xếp lịch?');">Chạy</button>
                     </div>
                 </form>
             </div>
 
+            <!-- Bảng danh sách -->
             <div class="cinema-card p-3">
-                <div th:if="${#lists.isEmpty(showtimes)}" class="text-center py-4 text-secondary-cinema">Chưa có suất
-                    chiếu nào.</div>
+                <div th:if="${#lists.isEmpty(showtimes)}" class="text-center py-4 text-secondary-cinema">
+                    Chưa có suất chiếu nào.
+                </div>
                 <div class="table-responsive" th:if="${not #lists.isEmpty(showtimes)}">
                     <table class="table table-cinema">
                         <thead>
@@ -85,7 +96,6 @@
                                 <td th:text="${stt.count}">1</td>
                                 <td class="fw-semibold text-white" th:text="${st.movie.title}">Phim</td>
                                 <td th:text="${st.room.name}">Phòng</td>
-                                <!-- XỬ LÝ ĐỔI MÀU THỜI GIAN ĐÃ QUA -->
                                 <td style="white-space: nowrap;">
                                     <span th:if="${st.startTime.isBefore(T(java.time.LocalDateTime).now())}"
                                         class="text-secondary-cinema">

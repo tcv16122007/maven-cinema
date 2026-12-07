@@ -11,6 +11,12 @@
                     <i class="bi bi-ticket-detailed"></i> Quầy bán vé
                 </a>
             </li>
+            <!-- THÊM MỤC HỖ TRỢ Ở ĐÂY -->
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${active == 'support'} ? 'active'" th:href="@{/staff/support}">
+                    <i class="bi bi-headset"></i> Hỗ trợ khách hàng
+                </a>
+            </li>
             <li class="nav-item mt-4">
                 <a class="nav-link text-danger" th:href="@{/}">
                     <i class="bi bi-house-door"></i> Về trang chủ

@@ -7,12 +7,9 @@
 
 <body>
     <div class="d-flex">
-        <!-- Sidebar Admin -->
         <div th:replace="~{fragments/sidebar :: sidebar('movies')}"></div>
 
-        <!-- Nội dung chính -->
         <main class="admin-content flex-grow-1">
-            <!-- Tiêu đề & Nút thêm -->
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="fw-bold mb-0">🎬 Quản lý phim</h2>
                 <a th:href="@{/admin/movies/new}" class="btn btn-cinema">
@@ -20,26 +17,21 @@
                 </a>
             </div>
 
-            <!-- Thông báo -->
             <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
             <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
-            <!-- Thanh tìm kiếm (Không bọc trong cinema-card, chỉ giới hạn độ rộng) -->
             <form th:action="@{/admin/movies}" method="get" class="d-flex mb-4" style="max-width: 450px;">
                 <input class="form-control me-2" type="search" name="keyword" th:value="${keyword}"
                     placeholder="Nhập tên phim cần tìm...">
                 <button class="btn btn-outline-cinema px-4" type="submit">Tìm</button>
             </form>
 
-            <!-- Bảng danh sách phim -->
             <div class="cinema-card p-3">
-                <!-- Nếu danh sách rỗng -->
                 <div th:if="${#lists.isEmpty(movies)}" class="text-center py-5 text-secondary-cinema">
                     <h4>Chưa có phim nào</h4>
                     <p class="mb-0">Bấm nút "Thêm phim" ở góc trên để bắt đầu.</p>
                 </div>
 
-                <!-- Nếu có dữ liệu -->
                 <table th:if="${not #lists.isEmpty(movies)}" class="table table-cinema mb-0">
                     <thead>
                         <tr>
@@ -54,7 +46,6 @@
                     <tbody>
                         <tr th:each="m : ${movies}">
                             <td>
-                                <!-- Ảnh Poster -->
                                 <img th:src="${m.posterUrl != null && !m.posterUrl.isEmpty() ? m.posterUrl : 'https://placehold.co/60x90/1E1E1E/E50914?text=No+Img'}"
                                     style="width:60px;height:90px;object-fit:cover;border-radius:4px;"
                                     onerror="this.src='https://placehold.co/60x90/1E1E1E/E50914?text=Error'">

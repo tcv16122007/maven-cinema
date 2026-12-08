@@ -3,7 +3,6 @@
 
 <head>
     <th:block th:replace="~{fragments/head :: head('Hệ thống rạp')}"></th:block>
-    <!-- Dùng Leaflet bản đồ miễn phí -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -66,13 +65,10 @@
         </div>
 
         <div class="row g-4">
-            <!-- Danh sách rạp -->
             <div class="col-md-5">
                 <div class="cinema-list" id="cinema-list-container">
-                    <!-- JS sẽ render danh sách vào đây -->
                 </div>
             </div>
-            <!-- Bản đồ -->
             <div class="col-md-7">
                 <div id="map"></div>
             </div>
@@ -83,13 +79,11 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        // Khởi tạo bản đồ (Trung tâm Đà Nẵng)
         var map = L.map('map').setView([16.0544, 108.2022], 12);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap'
         }).addTo(map);
 
-        // 5 Rạp chiếu phim THẬT tại Đà Nẵng (Tọa độ chuẩn xác)
         const cinemas = [
             {
                 id: 1, name: "CGV Vincom Đà Nẵng",
@@ -130,14 +124,12 @@
 
         let markers = {};
 
-        // Vẽ Marker lên bản đồ
         cinemas.forEach(c => {
             var marker = L.marker([c.lat, c.lng]).addTo(map)
                 .bindPopup(`<b>${c.name}</b><br>${c.address}`);
             markers[c.id] = marker;
         });
 
-        // Render danh sách HTML
         function renderCinemaList(list, distances = null) {
             const container = document.getElementById("cinema-list-container");
             container.innerHTML = "";
@@ -169,10 +161,8 @@
             });
         }
 
-        // Khởi tạo danh sách ban đầu
         renderCinemaList(cinemas);
 
-        // Hàm tính khoảng cách Haversine
         function getDistance(lat1, lon1, lat2, lon2) {
             var R = 6371;
             var dLat = (lat2 - lat1) * (Math.PI / 180);
@@ -182,7 +172,6 @@
             return R * c;
         }
 
-        // Hàm sắp xếp theo vị trí
         function sortCinemasByDistance() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition((position) => {
@@ -192,18 +181,14 @@
                     let distances = {};
                     let sortedList = [...cinemas];
 
-                    // Tính khoảng cách
                     sortedList.forEach(c => {
                         distances[c.id] = getDistance(userLat, userLng, c.lat, c.lng);
                     });
 
-                    // Sắp xếp mảng
                     sortedList.sort((a, b) => distances[a.id] - distances[b.id]);
 
-                    // Render lại list
                     renderCinemaList(sortedList, distances);
 
-                    // Thêm marker xanh cho user
                     var userIcon = L.icon({
                         iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
                         shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
@@ -211,7 +196,6 @@
                     });
                     L.marker([userLat, userLng], { icon: userIcon }).addTo(map).bindPopup("<b>Vị trí của bạn</b>").openPopup();
 
-                    // Di chuyển bản đồ
                     map.setView([userLat, userLng], 12);
                 }, () => {
                     alert("Không thể lấy vị trí. Vui lòng bật quyền truy cập vị trí.");

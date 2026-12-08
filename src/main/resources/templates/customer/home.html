@@ -8,7 +8,6 @@
 <body>
     <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-    <!-- 1. HERO BANNER -->
     <section class="hero-section">
         <div class="hero-overlay"></div>
         <div class="container hero-content text-center">
@@ -22,7 +21,6 @@
         </div>
     </section>
 
-    <!-- 2. TIỆN ÍCH RẠP PHIM -->
     <section class="container py-5">
         <div class="row text-center g-4">
             <div class="col-md-4">
@@ -52,7 +50,6 @@
         </div>
     </section>
 
-    <!-- 3. PHIM ĐANG CHIẾU -->
     <section class="container py-4">
         <div class="d-flex justify-content-between align-items-end mb-4 border-bottom border-secondary pb-2">
             <div>
@@ -94,7 +91,6 @@
         </div>
     </section>
 
-    <!-- 4. PHIM SẮP CHIẾU -->
     <section class="container py-4 mb-5">
         <div class="d-flex justify-content-between align-items-end mb-4 border-bottom border-secondary pb-2">
             <div>
@@ -109,7 +105,6 @@
                     th:onclick="'window.location.href=\'' + @{/movies/{id}(id=${movie.id})} + '\''">
 
                     <div class="position-relative">
-                        <!-- Làm tối ảnh phim sắp chiếu -->
                         <img th:src="${movie.posterUrl}" th:alt="${movie.title}" class="movie-poster"
                             style="opacity: 0.7;"
                             onerror="this.src='https://placehold.co/300x450/1E1E1E/E50914?text=No+Img'">

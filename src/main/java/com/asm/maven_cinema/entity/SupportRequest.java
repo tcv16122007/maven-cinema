@@ -28,7 +28,7 @@ public class SupportRequest {
     private LocalDateTime createdAt;
 
     @Column(length = 20)
-    private String status; // PENDING, RESOLVED
+    private String status;
 
     @PrePersist
     public void prePersist() {

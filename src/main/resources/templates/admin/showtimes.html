@@ -20,7 +20,6 @@
             <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
             <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
-            <!-- Form Tự động xếp lịch -->
             <div class="cinema-card p-3 mb-4" style="border-left: 4px solid #E50914;">
                 <h6 class="text-white mb-3">⚡ Tự động lấp đầy lịch chiếu</h6>
                 <form th:action="@{/admin/showtimes/auto-generate}" method="post" class="row g-2 align-items-end">
@@ -61,7 +60,6 @@
                         <input type="number" name="price" class="form-control form-control-sm" value="80000" step="1000"
                             required>
                     </div>
-                    <!-- Ô Tối đa/ngày -->
                     <div class="col-lg-1 col-md-2">
                         <label class="form-label small mb-1" title="0 = Không giới hạn">Tối đa/ngày</label>
                         <input type="number" name="maxShowsPerDay" class="form-control form-control-sm" value="0"
@@ -74,7 +72,6 @@
                 </form>
             </div>
 
-            <!-- Bảng danh sách -->
             <div class="cinema-card p-3">
                 <div th:if="${#lists.isEmpty(showtimes)}" class="text-center py-4 text-secondary-cinema">
                     Chưa có suất chiếu nào.

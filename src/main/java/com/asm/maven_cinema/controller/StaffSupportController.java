@@ -19,17 +19,14 @@ public class StaffSupportController {
         this.supportRepo = supportRepo;
     }
 
-    // Hiển thị danh sách yêu cầu hỗ trợ
     @GetMapping
     public String listRequests(Model model) {
-        // Lấy tất cả yêu cầu, sắp xếp mới nhất lên đầu
         List<SupportRequest> requests = supportRepo.findAll();
         requests.sort((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()));
         model.addAttribute("requests", requests);
         return "staff/support";
     }
 
-    // Đánh dấu đã xử lý
     @PostMapping("/resolve/{id}")
     public String resolveRequest(@PathVariable Long id, RedirectAttributes ra) {
         SupportRequest req = supportRepo.findById(id).orElse(null);

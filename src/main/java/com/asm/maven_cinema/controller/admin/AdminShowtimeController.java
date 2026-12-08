@@ -100,7 +100,7 @@ public class AdminShowtimeController {
                                @RequestParam String startTimeStr,
                                @RequestParam String endTimeStr,
                                @RequestParam Double price,
-                               @RequestParam(defaultValue = "0") Integer maxShowsPerDay, // THÊM THAM SỐ NÀY
+                               @RequestParam(defaultValue = "0") Integer maxShowsPerDay,
                                RedirectAttributes ra) {
         try {
             Movie movie = movieRepo.findById(movieId).orElse(null);
@@ -147,10 +147,9 @@ public class AdminShowtimeController {
                     LocalDateTime endOfDay = LocalDateTime.of(currentDate, LocalTime.MAX);
                     List<Showtime> dailyShows = showtimeRepo.findByRoomIdAndStartTimeBetween(room.getId(), startOfDay, endOfDay);
                     
-                    int showsTodayForThisRoom = 0; // ĐẾM SỐ SUẤT ĐÃ TẠO TRONG NGÀY
+                    int showsTodayForThisRoom = 0;
 
                     while (true) {
-                        // NẾU ĐÃ ĐẠT GIỚI HẠN MAX SHOWS -> DỪNG LẤP LỊCH PHÒNG NÀY HÔM NAY
                         if (maxShowsPerDay > 0 && showsTodayForThisRoom >= maxShowsPerDay) {
                             System.out.println("- Đã đạt giới hạn " + maxShowsPerDay + " suất/ngày tại phòng " + room.getName() + ". Nghỉ.");
                             break;

@@ -4,7 +4,6 @@
 <head>
     <th:block th:replace="~{fragments/head :: head(${movie.title})}"></th:block>
     <style>
-        /* CSS cho Accordion Phòng chiếu */
         .accordion-button {
             background-color: #242424 !important;
             color: #FFF !important;
@@ -20,7 +19,6 @@
 
         .accordion-button::after {
             filter: invert(1);
-            /* Đổi màu mũi tên sang trắng */
         }
 
         .accordion-item {
@@ -44,7 +42,6 @@
                     onerror="this.src='https://placehold.co/400x600/1E1E1E/E50914?text=No+Poster'">
             </div>
 
-            <!-- Thông tin & Lịch chiếu -->
             <div class="col-md-8">
                 <h1 class="fw-bold mb-3 text-white" th:text="${movie.title}">Tên phim</h1>
 
@@ -68,7 +65,6 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h4 class="fw-bold mb-0 text-white">🎟️ Chọn suất chiếu</h4>
 
-                    <!-- Dropdown chọn Ngày (Chỉ hiện khi có lịch) -->
                     <select th:if="${not #maps.isEmpty(schedule)}" id="date-select" class="form-select w-auto"
                         style="background: #1E1E1E; color: #FFF; border-color: #E50914; font-weight: bold;">
                         <option th:each="entry : ${schedule}" th:value="${entry.key}"
@@ -81,7 +77,6 @@
                     Hiện tại chưa có suất chiếu cho phim này. Vui lòng quay lại sau!
                 </div>
 
-                <!-- DANH SÁCH PHÒNG DẠNG ACCORDION -->
                 <div th:if="${not #maps.isEmpty(schedule)}">
                     <div th:each="entry : ${schedule}" th:id="'date-group-' + ${entry.key}" class="date-group"
                         th:classappend="${entry.key == firstDate} ? '' : 'd-none'">
@@ -89,7 +84,6 @@
                         <div class="accordion" th:id="'accordion-' + ${entry.key}">
                             <div class="accordion-item" th:each="roomEntry, stat : ${entry.value}">
 
-                                <!-- Thanh tiêu đề Phòng -->
                                 <h2 class="accordion-header">
                                     <button th:class="'accordion-button ' + (${stat.index != 0} ? 'collapsed' : '')"
                                         type="button" data-bs-toggle="collapse"
@@ -99,7 +93,6 @@
                                     </button>
                                 </h2>
 
-                                <!-- Nội dung các khung giờ -->
                                 <div th:id="'collapse-' + ${entry.key} + '-' + ${roomEntry.key.id}"
                                     th:class="'accordion-collapse collapse ' + (${stat.index == 0} ? 'show' : '')"
                                     th:attr="data-bs-parent='#accordion-' + ${entry.key}">
@@ -128,18 +121,15 @@
     <div th:replace="~{fragments/footer :: footer}"></div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Javascript đổi ngày -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var dateSelect = document.getElementById('date-select');
             if (dateSelect) {
                 dateSelect.addEventListener('change', function () {
                     var selectedDate = this.value;
-                    // Ẩn tất cả các nhóm ngày
                     document.querySelectorAll('.date-group').forEach(function (group) {
                         group.classList.add('d-none');
                     });
-                    // Hiện nhóm ngày được chọn
                     var targetGroup = document.getElementById('date-group-' + selectedDate);
                     if (targetGroup) {
                         targetGroup.classList.remove('d-none');

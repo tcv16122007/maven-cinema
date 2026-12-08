@@ -60,7 +60,6 @@
                                         hoàn tiền</span>
                                 </td>
                                 <td>
-                                    <!-- Nút Check-in: Chỉ hiện khi vé PAID -->
                                     <form th:if="${t.status.name() == 'PAID'}"
                                         th:action="@{/staff/tickets/checkin/{id}(id=${t.id})}" method="post"
                                         class="d-inline">
@@ -68,7 +67,6 @@
                                             onclick="return confirm('Xác nhận khách vào rạp?');"><i
                                                 class="bi bi-check2-circle"></i> Check-in</button>
                                     </form>
-                                    <!-- Nút Hoàn tiền: Chỉ hiện khi vé CANCELLED -->
                                     <form th:if="${t.status.name() == 'CANCELLED'}"
                                         th:action="@{/staff/tickets/refund/{id}(id=${t.id})}" method="post"
                                         class="d-inline"

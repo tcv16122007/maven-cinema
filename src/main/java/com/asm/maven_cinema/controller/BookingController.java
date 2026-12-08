@@ -42,7 +42,6 @@ public class BookingController {
             String type;
             double price;
             
-            // Logic: 2 hàng cuối là Couple, 3 hàng kề cuối là VIP, còn lại là Normal
             if (r >= rows - 2) {
                 type = "COUPLE";
                 price = st.getPrice() * 2 + 40000;

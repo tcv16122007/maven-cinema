@@ -48,7 +48,6 @@ public class MovieController {
         
         List<Showtime> showtimes = showtimeRepository.findByMovieIdAndStartTimeAfterOrderByStartTimeAsc(id, LocalDateTime.now());
         
-        // Cấu trúc: Map<Ngày, Map<Phòng, List<Giờ chiếu>>>
         Map<LocalDate, Map<Room, List<Showtime>>> schedule = new LinkedHashMap<>();
         for (Showtime st : showtimes) {
             LocalDate date = st.getStartTime().toLocalDate();
@@ -60,7 +59,6 @@ public class MovieController {
 
         model.addAttribute("movie", movie);
         model.addAttribute("schedule", schedule);
-        // Lấy ngày gần nhất để mặc định hiển thị
         model.addAttribute("firstDate", schedule.isEmpty() ? null : schedule.keySet().iterator().next());
         return "customer/detail";
     }

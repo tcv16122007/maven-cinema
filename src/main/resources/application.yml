@@ -25,3 +25,8 @@ spring:
       force: true
 server:
   port: 8084
+  servlet:
+    session:
+      persistent: false
+  tomcat:
+    basedir: ./tmp
